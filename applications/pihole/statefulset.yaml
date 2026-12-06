@@ -18,6 +18,10 @@ spec:
         app.kubernetes.io/name: pihole
         app.kubernetes.io/part-of: pihole
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       affinity:
         podAntiAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:

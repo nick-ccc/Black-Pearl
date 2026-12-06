@@ -8,7 +8,7 @@ spec:
 
   sources:
     - repoURL: git@github.com:nick-ccc/Black-Pearl.git
-      targetRevision: HEAD
+      targetRevision: main
       path: infrastructure/
     - repoURL: git@github.com:nick-ccc/Black-Pearl.git
       targetRevision: main

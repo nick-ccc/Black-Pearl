@@ -5,6 +5,7 @@ namespace: authentik
 
 resources:
   - ingress.yaml
+  - networkpolicy.yaml
 
 generators:
   - ksops-config.yaml

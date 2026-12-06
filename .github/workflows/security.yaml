@@ -1,0 +1,60 @@
+name: Security & Manifest Checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Gitleaks & SOPS Verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: "--config=.gitleaks.toml"
+
+      - name: Verify all files in secrets/ are SOPS-encrypted
+        run: |
+          set -euo pipefail
+          failed=0
+          while IFS= read -r -d '' file; do
+            [[ "$(basename "$file")" == ".gitkeep" ]] && continue
+            if ! grep -q '^sops:' "$file" || ! grep -q 'ENC\[AES256_GCM,' "$file"; then
+              echo "ERROR: $file does not appear to be SOPS-encrypted!"
+              failed=1
+            fi
+          done < <(find secrets -type f -print0)
+          exit "$failed"
+
+  validate-yaml:
+    name: Validate YAML Manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check YAML syntax
+        run: |
+          python3 -c '
+          import pathlib, sys, yaml
+          errors = 0
+          for root in ("applications", "infrastructure"):
+              for p in sorted(pathlib.Path(root).rglob("*.yaml")):
+                  try:
+                      list(yaml.safe_load_all(p.read_text()))
+                  except Exception as e:
+                      print(f"YAML ERROR in {p}: {e}", file=sys.stderr)
+                      errors += 1
+          sys.exit(errors)
+          '

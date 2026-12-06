@@ -15,9 +15,7 @@ spec:
     - namespace: '*'
       server: https://kubernetes.default.svc
 
-  clusterResourceWhitelist:
-    - group: '*'
-      kind: '*'
+  clusterResourceWhitelist: []
 
   namespaceResourceWhitelist:
     - group: '*'

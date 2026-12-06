@@ -1,0 +1,19 @@
+# Block plaintext secrets; only SOPS-encrypted *.enc.yaml files may be committed
+secrets/**/*.yaml
+secrets/*.yaml
+!secrets/**/*.enc.yaml
+!secrets/*.enc.yaml
+
+# Keys, certificates, and local environment files
+*.key
+*.pem
+*.p12
+*.pfx
+kubeconfig
+.env
+.env.*
+!.envrc
+
+# Downloaded Helm charts from local kustomize builds
+**/charts/
+.DS_Store

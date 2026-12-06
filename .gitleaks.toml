@@ -1,0 +1,13 @@
+title = "Black-Pearl Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow SOPS-encrypted secret manifests and public OIDC client IDs"
+paths = [
+  '''^secrets/.*\.enc\.yaml$''',
+]
+regexes = [
+  '''iyHcFGzMimGhr2Up5xkurAMBOMeoIpKCJFIDDVD5''',
+]

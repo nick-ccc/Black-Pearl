@@ -1,13 +1,13 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: hermes-agent
-  namespace: hermes-agent
+  name: authentik
+  namespace: authentik
   annotations:
+    # Required for in-cluster OIDC clients (Grafana, Hermes) to resolve authentik.komodo-salak.ts.net
     tailscale.com/experimental-forward-cluster-traffic-via-ingress: "true"
 spec:
   ingressClassName: tailscale
-
   rules:
     - http:
         paths:
@@ -15,10 +15,9 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: hermes-agent
+                name: authentik-server
                 port:
-                  number: 9119
-
+                  number: 80
   tls:
     - hosts:
-        - hermes-agent
+        - authentik
