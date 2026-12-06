@@ -8,6 +8,7 @@ resources:
   - deployment.yaml
   - svc.yaml
   - ingress.yaml
+  - networkpolicy.yaml
 
 generators:
   - ksops-config.yaml

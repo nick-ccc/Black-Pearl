@@ -1,6 +1,6 @@
 global:
   image:
-    tag: "2026.8"
+    tag: "2026.8.3"
 
 oauthSecretVolume:
   secret:

@@ -30,6 +30,7 @@ metadata:
 spec:
   type: LoadBalancer
   loadBalancerClass: tailscale
+  allocateLoadBalancerNodePorts: false
   selector:
     app.kubernetes.io/name: pihole
   ports:
