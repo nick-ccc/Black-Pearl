@@ -5,6 +5,7 @@ namespace: hermes
 
 resources:
   - ingress.yaml
+  - networkpolicy.yaml
 
 patches:
   - target:

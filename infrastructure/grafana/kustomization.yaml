@@ -5,6 +5,19 @@ namespace: grafana
 
 resources:
   - ingress.yaml
+  - networkpolicy.yaml
+
+patches:
+  - target:
+      group: rbac.authorization.k8s.io
+      version: v1
+      kind: Role
+      name: grafana
+    patch: |-
+      - op: replace
+        path: /rules/0/resources
+        value:
+          - configmaps
 
 helmCharts:
   - name: grafana

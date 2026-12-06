@@ -13,11 +13,15 @@ persistence:
 ingress:
   enabled: false
 
+rbac:
+  namespaced: true
+
 sidecar:
   dashboards:
     enabled: true
     label: grafana_dashboard
     labelValue: "1"
+    resource: configmap
 
 envFromSecret: grafana-authentik-oauth    
 grafana.ini:

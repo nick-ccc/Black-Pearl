@@ -8,6 +8,7 @@ resources:
   - services.yaml
   - ingress.yaml
   - pdb.yaml
+  - networkpolicy.yaml
 
 generators:
   - ksops-config.yaml
