@@ -25,6 +25,6 @@ patches:
 helmCharts:
   - name: hermes-agent
     releaseName: hermes-agent
-    version: "1.22.0"
+    version: "1.33.0"
     repo: https://jyje.github.io/hermes-agent-helm
     valuesFile: values.yaml

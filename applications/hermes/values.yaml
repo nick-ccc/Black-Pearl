@@ -10,7 +10,18 @@ config:
   terminal:
     backend: local
 
+  webapp:
+    enabled: true
+    host: 0.0.0.0
+    port: 9120
+    public_url: https://hermes.komodo-salak.ts.net
+
   dashboard:
+    # Trust the K3s pod CIDR for X-Forwarded-Proto/For from the Tailscale
+    # ingress proxy pod. NetworkPolicy restricts port 9120 ingress strictly to
+    # that proxy pod.
+    trusted_proxies:
+      - 10.42.0.0/16
     oauth:
       provider: self-hosted
       self_hosted:
@@ -18,6 +29,10 @@ config:
         issuer: https://authentik.komodo-salak.ts.net/application/o/hermes/
         client_id: iyHcFGzMimGhr2Up5xkurAMBOMeoIpKCJFIDDVD5 # Public ID - safe to commit 
         scopes: "openid profile email"
+
+bootstrap:
+  # Keep persisted config.yaml in sync with GitOps values on upgrade.
+  overwrite: true
 
 podSecurityContext:
   runAsNonRoot: true
@@ -28,15 +43,21 @@ podSecurityContext:
     type: RuntimeDefault
 
 dashboard:
-  enabled: true
-  publicUrl: https://hermes.komodo-salak.ts.net
-  auth:
-    provider: oidc
+  enabled: false
 
 service:
   enabled: true
   type: ClusterIP
-  port: 9119
+  ports:
+    - name: webapp
+      port: 9120
+      targetPort: 9120
+
+probes:
+  readiness:
+    tcpSocket:
+      port: 9120
+    periodSeconds: 10
 
 securityContext:
   allowPrivilegeEscalation: false

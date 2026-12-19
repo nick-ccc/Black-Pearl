@@ -32,7 +32,7 @@ spec:
               tailscale.com/parent-resource: hermes
       ports:
         - protocol: TCP
-          port: 9119
+          port: 9120
   egress:
     # CoreDNS resolution
     - to:
@@ -66,17 +66,17 @@ spec:
       ports:
         - protocol: TCP
           port: 443
-    # Uncomment if Hermes needs outbound public HTTPS (e.g., external LLM APIs).
+    # Outbound public HTTPS (e.g., mobile push relay, plugins, external APIs).
     # Keeps all RFC1918, link-local, and Tailscale CGNAT ranges blocked.
-    # - to:
-    #     - ipBlock:
-    #         cidr: 0.0.0.0/0
-    #         except:
-    #           - 10.0.0.0/8
-    #           - 100.64.0.0/10
-    #           - 169.254.0.0/16
-    #           - 172.16.0.0/12
-    #           - 192.168.0.0/16
-    #   ports:
-    #     - protocol: TCP
-    #       port: 443
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 100.64.0.0/10
+              - 169.254.0.0/16
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
