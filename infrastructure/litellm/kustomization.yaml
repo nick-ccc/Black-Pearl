@@ -4,18 +4,16 @@ kind: Kustomization
 namespace: litellm
 
 resources:
-  - deployment.yaml
-  - service.yaml
   - ingress.yaml
   - networkpolicy.yaml
-
-configMapGenerator:
-  - name: litellm-config
-    files:
-      - config.yaml
 
 generators:
   - ksops-config.yaml
 
-generatorOptions:
-  disableNameSuffixHash: true
+helmCharts:
+  - name: litellm
+    releaseName: litellm
+    version: "1.114.2"
+    repo: oci://ghcr.io/berriai/litellm/chart
+    namespace: litellm
+    valuesFile: values.yaml
