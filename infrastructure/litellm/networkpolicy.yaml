@@ -36,7 +36,7 @@ spec:
           port: 4000
   egress:
     # Adding zero trust redundacny on the egress
-    # CoreDNS resolution (mac-mini-llm ExternalName service)
+    # CoreDNS resolution (mac-llm ExternalName service)
     - to:
         - namespaceSelector:
             matchLabels:
@@ -56,8 +56,8 @@ spec:
               kubernetes.io/metadata.name: tailscale
           podSelector:
             matchLabels:
-              tailscale.com/parent-resource-ns: mac-mini-llm
-              tailscale.com/parent-resource: mac-mini-llm
+              tailscale.com/parent-resource-ns: mac-llm
+              tailscale.com/parent-resource: mac-llm
       ports:
         - protocol: TCP
           port: 62353
