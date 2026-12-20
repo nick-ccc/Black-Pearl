@@ -2,7 +2,8 @@ fullnameOverride: litellm
 
 image:
   repository: ghcr.io/berriai/litellm
-  tag: ""
+  tag: "v1.114.2"
+  digest: "sha256:bbd6a42197374609fba9da8ca2e4a48d96cae2c60662d94ecd4627fe3481bec3"
   pullPolicy: IfNotPresent
 
 # Single Deployment + Service running gateway routes, management API, and Admin UI.
