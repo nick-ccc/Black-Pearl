@@ -1,14 +1,14 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: restrict-mac-mini-llm
+  name: restrict-mac-llm
   namespace: tailscale # Must be in the namespace where the Tailscale proxy pod lives
 spec:
   podSelector:
     matchLabels:
       tailscale.com/parent-resource-type: svc
-      tailscale.com/parent-resource: mac-mini-llm
-      tailscale.com/parent-resource-ns: mac-mini-llm
+      tailscale.com/parent-resource: mac-llm
+      tailscale.com/parent-resource-ns: mac-llm
   policyTypes:
     - Ingress
   ingress:
