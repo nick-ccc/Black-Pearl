@@ -47,7 +47,13 @@ migrationJob:
     helm:
       enabled: false
     argocd:
-      enabled: true
+      enabled: false
+  # Run as a Sync hook after wave 0 applies litellm-secrets and NetworkPolicies,
+  # avoiding the PreSync deadlock when secrets or policies change.
+  jobAnnotations:
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+    argocd.argoproj.io/sync-wave: "1"
   automountServiceAccountToken: false
   podSecurityContext:
     runAsNonRoot: true
@@ -70,6 +76,8 @@ migrationJob:
 
 gateway:
   replicaCount: 1
+  deploymentAnnotations:
+    argocd.argoproj.io/sync-wave: "2"
   hpa:
     enabled: false
   numWorkers: 1
