@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: restrict-mac-mini-llm
+  namespace: tailscale # Must be in the namespace where the Tailscale proxy pod lives
+spec:
+  podSelector:
+    matchLabels:
+      tailscale.com/parent-resource-type: svc
+      tailscale.com/parent-resource: mac-mini-llm
+      tailscale.com/parent-resource-ns: mac-mini-llm
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: litellm # Namespace of your allowed pod
+          podSelector:
+            matchLabels:
+              llm-access: "allowed"
+      ports:
+        - protocol: TCP
+          port: 62353
