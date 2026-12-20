@@ -18,6 +18,8 @@ spec:
   podSelector:
     matchLabels:
       app.kubernetes.io/name: litellm
+      app.kubernetes.io/instance: litellm
+      app.kubernetes.io/component: proxy
   policyTypes:
     - Ingress
     - Egress
@@ -35,8 +37,7 @@ spec:
         - protocol: TCP
           port: 4000
   egress:
-    # Adding zero trust redundacny on the egress
-    # CoreDNS resolution (mac-llm ExternalName service)
+    # CoreDNS resolution
     - to:
         - namespaceSelector:
             matchLabels:
@@ -49,6 +50,28 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
+    # Shared PostgreSQL in databases namespace
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: databases
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: postgresql
+      ports:
+        - protocol: TCP
+          port: 5432
+    # Shared Redis in databases namespace
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: databases
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: redis
+      ports:
+        - protocol: TCP
+          port: 6379
     # Mac Mini LLM via Tailscale egress proxy pod
     - to:
         - namespaceSelector:
@@ -61,3 +84,42 @@ spec:
       ports:
         - protocol: TCP
           port: 62353
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-litellm-migrations
+  namespace: litellm
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: litellm
+      app.kubernetes.io/instance: litellm
+      app.kubernetes.io/component: migrations
+  policyTypes:
+    - Egress
+  egress:
+    # CoreDNS resolution
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Shared PostgreSQL in databases namespace
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: databases
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: postgresql
+      ports:
+        - protocol: TCP
+          port: 5432

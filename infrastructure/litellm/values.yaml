@@ -1,0 +1,148 @@
+fullnameOverride: litellm
+
+image:
+  repository: ghcr.io/berriai/litellm
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Single Deployment + Service running gateway routes, management API, and Admin UI.
+monolith:
+  enabled: true
+
+serviceAccounts:
+  gateway:
+    create: false
+    automount: false
+
+ingress:
+  enabled: false
+
+masterKey:
+  secretName: litellm-secrets
+  secretKey: LITELLM_MASTER_KEY
+  generate: false
+
+database:
+  writer:
+    host: postgresql.databases.svc.cluster.local
+    port: 5432
+    dbname: litellm
+    passwordSecret:
+      name: litellm-secrets
+      usernameKey: db-username
+      passwordKey: db-password
+
+redis:
+  host: redis.databases.svc.cluster.local
+  port: 6379
+  ssl: false
+  passwordSecret:
+    name: litellm-secrets
+    passwordKey: redis-password
+
+migrationJob:
+  enabled: true
+  hooks:
+    helm:
+      enabled: false
+    argocd:
+      enabled: true
+  automountServiceAccountToken: false
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+gateway:
+  replicaCount: 1
+  hpa:
+    enabled: false
+  numWorkers: 1
+  service:
+    type: ClusterIP
+    port: 4000
+  podLabels:
+    # Required by the Tailscale egress NetworkPolicy
+    # (infrastructure/tailscale/mac-network-egress-policy.yaml) that
+    # allows this pod to reach the Mac Mini LLM over port 62353.
+    llm-access: "allowed"
+  envSecrets:
+    - litellm-secrets
+  extraEnv:
+    - name: STORE_MODEL_IN_DB
+      value: "True"
+  config:
+    create: true
+    proxy_config:
+      model_list:
+        - model_name: mac-llm
+          litellm_params:
+            model: openai/mac-llm
+            api_base: http://mac-llm.mac-llm.svc.cluster.local:62353/v1
+            api_key: not-needed
+            timeout: 600
+      general_settings:
+        master_key: os.environ/LITELLM_MASTER_KEY
+      litellm_settings:
+        drop_params: true
+  startupProbe:
+    httpGet:
+      path: /health/liveliness
+      port: http
+    failureThreshold: 30
+    periodSeconds: 10
+  livenessProbe:
+    httpGet:
+      path: /health/liveliness
+      port: http
+    initialDelaySeconds: 10
+    periodSeconds: 20
+    timeoutSeconds: 10
+    failureThreshold: 6
+  readinessProbe:
+    httpGet:
+      path: /health/readiness
+      port: http
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 10
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1536Mi
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65532
+    runAsGroup: 65532
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+  volumes:
+    - name: tmp
+      emptyDir:
+        medium: Memory
+        sizeLimit: 64Mi
+  volumeMounts:
+    - name: tmp
+      mountPath: /tmp
