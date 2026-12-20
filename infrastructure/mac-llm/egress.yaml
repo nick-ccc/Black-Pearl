@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: mac-mini-llm
+  namespace: mac-mini-llm
+  annotations:
+    tailscale.com/tailnet-fqdn: "nicholass-mac-mini.komodo-salak.ts.net"
+spec:
+  type: ExternalName
+  externalName: placeholder # The operator automatically overwrites this
+  ports:
+    - name: llm
+      port: 62353
+      protocol: TCP

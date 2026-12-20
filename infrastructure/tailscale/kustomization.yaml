@@ -9,6 +9,7 @@ generators:
 resources:
   - dnsconfig.yaml
   - pihole-proxy-ha.yaml
+  - mac-network-egress-policy.yaml
 
 helmCharts:
   - name: tailscale-operator
