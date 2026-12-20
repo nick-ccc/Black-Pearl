@@ -22,6 +22,9 @@ patches:
           drop:
             - ALL
 
+generators:
+  - ksops-config.yaml
+
 helmCharts:
   - name: hermes-agent
     releaseName: hermes-agent

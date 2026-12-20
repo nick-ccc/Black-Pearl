@@ -1,12 +1,13 @@
 config:
   providers:
     local:
-      base_url: http://192.168.0.28:62353/v1
+      base_url: http://litellm.litellm.svc.cluster.local:4000/v1
+      key_env: OPENAI_API_KEY
       discover_models: true
   model:
     provider: local
     # Must exactly match the model ID returned by GET /v1/models.
-    default: mlx-community/Llama-3.2-3B-Instruct-4bit
+    default: mac-llm
   terminal:
     backend: local
 
@@ -72,6 +73,10 @@ securityContext:
 # sizeLimit bounds these - a medium:Memory emptyDir is RAM-backed and
 # uncapped by default, which would otherwise leave a hardening profile with
 # an unbounded memory-exhaustion vector.
+extraEnvFrom:
+  - secretRef:
+      name: hermes-secrets
+
 extraVolumes:
   - name: run-tmpfs
     emptyDir:
