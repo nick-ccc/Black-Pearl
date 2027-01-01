@@ -1,0 +1,15 @@
+default_config:
+
+homeassistant:
+  name: Home
+  time_zone: America/New_York
+  external_url: https://homeassistant.komodo-salak.ts.net
+  internal_url: https://homeassistant.komodo-salak.ts.net
+  auth_providers:
+    - type: homeassistant
+
+http:
+  use_x_forwarded_for: true
+  # Pod CIDR - requests arrive via the Tailscale ingress proxy pod.
+  trusted_proxies:
+    - 10.42.0.0/16
