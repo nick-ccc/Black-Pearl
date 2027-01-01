@@ -2,6 +2,9 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: homeassistant
+  annotations:
+    # Required for in-cluster clients (Hermes MCP) to reach homeassistant.komodo-salak.ts.net
+    tailscale.com/experimental-forward-cluster-traffic-via-ingress: "true"
 spec:
   ingressClassName: tailscale
   rules:

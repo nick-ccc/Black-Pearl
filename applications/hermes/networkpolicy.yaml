@@ -72,6 +72,18 @@ spec:
       ports:
         - protocol: TCP
           port: 443
+    # Home Assistant MCP server via Tailscale ingress proxy
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tailscale
+          podSelector:
+            matchLabels:
+              tailscale.com/parent-resource-ns: homeassistant
+              tailscale.com/parent-resource: homeassistant
+      ports:
+        - protocol: TCP
+          port: 443
     # Outbound public HTTPS (e.g., mobile push relay, plugins, external APIs).
     # Keeps all RFC1918, link-local, and Tailscale CGNAT ranges blocked.
     - to:
